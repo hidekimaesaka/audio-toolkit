@@ -5,6 +5,9 @@ Start with the [roadmap](ROADMAP.md) and the
 A good first contribution is to explain one unfamiliar audio term with a
 small example. No video or audio equipment is required.
 
+See the [repository layout](docs/repository-layout.md) to find where a
+change belongs.
+
 ## Pick a task
 
 1. Check for an existing issue, assignee or linked pull request. Comment
