@@ -41,7 +41,7 @@ jobs:
       - name: Install CMake and Ninja
         uses: lukka/get-cmake@f3273e0bcecf2f2c0d3430de21bf02ab2752c47d # v4.1.0
         with:
-          cmakeVersion: 4.5.1
+          cmakeVersion: 3.31.6
           ninjaVersion: 1.13.2
 
       - name: Bootstrap pinned vcpkg
