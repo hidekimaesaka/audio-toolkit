@@ -21,6 +21,44 @@ change belongs.
 5. Open a pull request against `main`. Link the issue, explain what you
    verified and tell reviewers where you need feedback.
 
+## Native build
+
+Install CMake 3.12 or newer and a C and C++ compiler. CMake 3.12 is the
+minimum because it introduced the `CXX_STANDARD` value `20`; requiring that
+standard prevents CMake from silently selecting an older C++ dialect. The
+project enables both C and C++ for the planned public C boundary and C++20
+engine. Your compiler must also support C++20.
+
+From the repository root, configure and build out of source:
+
+```sh
+cmake --version
+c++ --version
+cmake -S . -B build
+cmake --build build --parallel
+```
+
+For a multi-configuration generator such as Visual Studio, select the
+configuration when building, for example:
+
+```sh
+cmake --build build --config Release --parallel
+```
+
+Re-running the configure command should leave tracked source files unchanged.
+Generated build files stay under the ignored `build/` directory. To remove
+the build output and configure from scratch:
+
+```sh
+cmake -E rm -rf build
+cmake -S . -B build
+cmake --build build --parallel
+```
+
+At this stage, a successful build may produce no library: this issue adds
+only the top-level project and language policy, with no source files or build
+targets. Targets will be added with the first implementation work.
+
 ## Current checks
 
 After staging your changes, run these commands from the repository root
@@ -33,7 +71,8 @@ python3 .github/check_docs.py
 
 The script checks required documents and local inline links in tracked
 Markdown files. Preview diagrams on GitHub and open external links manually.
-There are no native build or test commands yet.
+Native configure and build commands are documented above; automated native
+tests are not configured yet.
 
 ## Community and licensing
 
