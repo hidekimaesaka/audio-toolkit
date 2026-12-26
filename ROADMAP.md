@@ -13,8 +13,8 @@ Documentation checks are the only automation in the initial repository.
 ## 2. Core Architecture
 
 Start with the [core engine architecture](docs/core-architecture.md) while
-the build work proceeds. Agree on [error](https://github.com/hidekimaesaka/audio-toolkit/issues/13)
-and [resource lifetime](docs/resource-lifetime-contract.md) conventions,
+the build work proceeds. Agree on [error](docs/error-contract.md) and
+[resource lifetime](docs/resource-lifetime-contract.md) conventions,
 describe [decoded formats and metadata](docs/audio-format-contract.md), then
 define the buffer contract.
 Walk a sample block through the pipeline before finalizing processors and
