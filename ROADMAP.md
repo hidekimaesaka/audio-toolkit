@@ -18,8 +18,9 @@ the build work proceeds. Agree on [error](docs/error-contract.md) and
 describe [decoded formats and metadata](docs/audio-format-contract.md), then
 define the [buffer contract](docs/audio-buffer-contract.md), then specify
 the [processing pipeline](docs/processing-pipeline-contract.md), then define
-[processor interfaces](docs/processor-contract.md) and effect discovery.
-Use design examples to expose disagreements early.
+[processor interfaces](docs/processor-contract.md) and
+[effect discovery](docs/effect-discovery-contract.md). Use design examples
+to expose disagreements early.
 
 ## 3. Interoperability
 
