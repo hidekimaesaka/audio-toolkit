@@ -24,18 +24,20 @@ Native contributors should also follow the [C++20 coding conventions](docs/cpp-c
 
 ## Native build
 
-Install CMake 3.12 or newer and a C and C++ compiler. CMake 3.12 is the
+Install CMake 3.12 or newer, vcpkg, and a C and C++ compiler. CMake 3.12 is the
 minimum because it introduced the `CXX_STANDARD` value `20`; requiring that
 standard prevents CMake from silently selecting an older C++ dialect. The
 project enables both C and C++ for the planned public C boundary and C++20
 engine. Your compiler must also support C++20.
 
-From the repository root, configure and build out of source:
+From the repository root, configure and build out of source with the vcpkg
+toolchain (see [dependency management](docs/dependency-management.md) for
+bootstrap and platform details):
 
 ```sh
 cmake --version
 c++ --version
-cmake -S . -B build
+cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
 cmake --build build --parallel
 ```
 
@@ -72,8 +74,9 @@ python3 .github/check_docs.py
 
 The script checks required documents and local inline links in tracked
 Markdown files. Preview diagrams on GitHub and open external links manually.
-Native configure and build commands are documented above; automated native
-tests are not configured yet.
+Native configure and build commands are documented above. GoogleTest is
+declared as a test-only dependency; native test targets are not configured
+yet.
 
 ## Community and licensing
 
