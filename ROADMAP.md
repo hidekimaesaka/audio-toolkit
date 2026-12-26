@@ -24,15 +24,19 @@ to expose disagreements early.
 
 ## 3. Interoperability
 
-Map the native contracts to a C API and document ownership across runtimes.
-Review compatibility and failure cases before designing the pybind11 and
-Node-API adapters in parallel. Defer P/Invoke and NuGet until the C boundary
-has a compatibility story.
+Map the native contracts to a [public C API and ABI policy](docs/c-api-contract.md)
+and document [ownership across runtimes](docs/interoperability-ownership.md).
+Review compatibility and failure cases before designing the
+[pybind11 adapter](docs/python-binding-architecture.md) and
+[Node-API adapter](docs/node-binding-architecture.md). Defer P/Invoke and
+NuGet until the C boundary has a compatibility story.
 
 ## 4. Developer Interfaces
 
-Use the Python design to plan Typer commands. Reuse the same operations for
-Textual while defining cancellation, progress and terminal recovery.
+Use the [Python binding design](docs/python-binding-architecture.md) to plan
+the [Typer CLI](docs/cli-architecture.md). Reuse the same operations for the
+[Textual TUI](docs/tui-architecture.md) while defining cancellation, progress
+and terminal recovery.
 
 ## 5. First Audio Processing Features
 
