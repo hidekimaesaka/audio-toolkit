@@ -17,9 +17,9 @@ the build work proceeds. Agree on [error](docs/error-contract.md) and
 [resource lifetime](docs/resource-lifetime-contract.md) conventions,
 describe [decoded formats and metadata](docs/audio-format-contract.md), then
 define the [buffer contract](docs/audio-buffer-contract.md), then specify
-the [processing pipeline](docs/processing-pipeline-contract.md) before
-finalizing processors and effect discovery. Use design examples to expose
-disagreements early.
+the [processing pipeline](docs/processing-pipeline-contract.md), then define
+[processor interfaces](docs/processor-contract.md) and effect discovery.
+Use design examples to expose disagreements early.
 
 ## 3. Interoperability
 
