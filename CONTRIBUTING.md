@@ -7,6 +7,7 @@ small example. No video or audio equipment is required.
 
 See the [repository layout](docs/repository-layout.md) to find where a
 change belongs.
+Native contributors should also follow the [C++20 coding conventions](docs/cpp-conventions.md).
 
 ## Pick a task
 
