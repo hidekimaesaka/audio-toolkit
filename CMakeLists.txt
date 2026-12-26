@@ -5,3 +5,27 @@ project(audio_toolkit LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+
+option(AUDIO_TOOLKIT_BUILD_TESTS "Build native tests" OFF)
+
+if(AUDIO_TOOLKIT_BUILD_TESTS)
+    enable_testing()
+    find_package(GTest CONFIG REQUIRED)
+
+    add_executable(audio_toolkit_tests
+        tests/core/language_standard_test.cpp
+    )
+    target_link_libraries(audio_toolkit_tests PRIVATE GTest::gtest_main)
+    target_compile_features(audio_toolkit_tests PRIVATE cxx_std_20)
+
+    include(GoogleTest)
+    gtest_discover_tests(audio_toolkit_tests)
+
+    add_custom_target(check_test_discovery ALL
+        COMMAND "${CMAKE_COMMAND}"
+            -DTEST_EXECUTABLE=$<TARGET_FILE:audio_toolkit_tests>
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/CheckTestDiscovery.cmake"
+        DEPENDS audio_toolkit_tests
+        VERBATIM
+    )
+endif()

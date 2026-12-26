@@ -75,8 +75,23 @@ python3 .github/check_docs.py
 The script checks required documents and local inline links in tracked
 Markdown files. Preview diagrams on GitHub and open external links manually.
 Native configure and build commands are documented above. GoogleTest is
-declared as a test-only dependency; native test targets are not configured
-yet.
+test-only. To build and run native tests, configure with
+`-DAUDIO_TOOLKIT_BUILD_TESTS=ON`, then build and use CTest:
+
+```sh
+cmake -S . -B build -DAUDIO_TOOLKIT_BUILD_TESTS=ON \
+  -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
+
+CTest supports name filters with `-R`, for example
+`ctest --test-dir build -R LanguageStandard --output-on-failure`. If a test
+fails, rerun the named test executable from the build directory with
+`--gtest_filter=SuiteName.TestName` to inspect GoogleTest output. Configure
+with `-DAUDIO_TOOLKIT_BUILD_TESTS=OFF` to omit test targets and test-library
+links from a consumer build. When tests are enabled, configuration/build
+checks fail if no GoogleTest cases are discovered.
 
 ## Community and licensing
 
