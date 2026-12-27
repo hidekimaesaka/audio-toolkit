@@ -98,7 +98,7 @@ checks fail if no GoogleTest cases are discovered.
 
 GitHub Actions runs the native configure, build, test-discovery, and CTest
 steps on Ubuntu 24.04 (`x64-linux`), Windows Server 2025 (`x64-windows`),
-and macOS 15 (`arm64-osx`). These are the currently tested runner/triplet
+and macOS 15 Intel (`x64-osx`). These are the currently tested runner/triplet
 combinations; other architectures and triplets are not yet claimed.
 
 ## Community and licensing
