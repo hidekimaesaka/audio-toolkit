@@ -61,10 +61,10 @@ jobs:
           -DAUDIO_TOOLKIT_BUILD_TESTS=ON
 
       - name: Build
-        run: cmake --build build --parallel
+        run: cmake --build build --config ${{ matrix.config }} --parallel
 
       - name: List discovered tests
-        run: ctest --test-dir build --show-only
+        run: ctest --test-dir build -C ${{ matrix.config }} --show-only
 
       - name: Run tests
-        run: ctest --test-dir build --output-on-failure
+        run: ctest --test-dir build -C ${{ matrix.config }} --output-on-failure
