@@ -11,6 +11,7 @@ enum class Status {
     Ok,
     InvalidArgument,
     UnsupportedFormat,
+    ResourceExhausted,
 };
 
 enum class SampleRepresentation {

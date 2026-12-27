@@ -109,6 +109,8 @@ const char* to_string(Status status) noexcept
         return "invalid argument";
     case Status::UnsupportedFormat:
         return "unsupported format";
+    case Status::ResourceExhausted:
+        return "resource exhausted";
     }
     return "unknown status";
 }
