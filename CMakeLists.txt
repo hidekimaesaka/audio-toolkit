@@ -10,6 +10,7 @@ option(AUDIO_TOOLKIT_BUILD_TESTS "Build native tests" OFF)
 option(AUDIO_TOOLKIT_BUILD_EXAMPLES "Build native examples" OFF)
 
 add_library(audio_toolkit_core
+    src/core/audio_buffer.cpp
     src/core/audio_format.cpp
 )
 target_include_directories(audio_toolkit_core PUBLIC
@@ -23,6 +24,12 @@ if(AUDIO_TOOLKIT_BUILD_EXAMPLES)
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/examples"
     )
     target_link_libraries(metadata_formats PRIVATE audio_toolkit_core)
+
+    add_executable(audio_buffer_demo examples/audio_buffer_demo.cpp)
+    set_target_properties(audio_buffer_demo PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/examples"
+    )
+    target_link_libraries(audio_buffer_demo PRIVATE audio_toolkit_core)
 endif()
 
 if(AUDIO_TOOLKIT_BUILD_TESTS)
@@ -30,6 +37,7 @@ if(AUDIO_TOOLKIT_BUILD_TESTS)
     find_package(GTest CONFIG REQUIRED)
 
     add_executable(audio_toolkit_tests
+        tests/core/audio_buffer_test.cpp
         tests/core/language_standard_test.cpp
         tests/core/audio_format_test.cpp
     )
