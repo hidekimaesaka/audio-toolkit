@@ -7,6 +7,23 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(AUDIO_TOOLKIT_BUILD_TESTS "Build native tests" OFF)
+option(AUDIO_TOOLKIT_BUILD_EXAMPLES "Build native examples" OFF)
+
+add_library(audio_toolkit_core
+    src/core/audio_format.cpp
+)
+target_include_directories(audio_toolkit_core PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/src"
+)
+target_compile_features(audio_toolkit_core PUBLIC cxx_std_20)
+
+if(AUDIO_TOOLKIT_BUILD_EXAMPLES)
+    add_executable(metadata_formats examples/metadata_formats.cpp)
+    set_target_properties(metadata_formats PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/examples"
+    )
+    target_link_libraries(metadata_formats PRIVATE audio_toolkit_core)
+endif()
 
 if(AUDIO_TOOLKIT_BUILD_TESTS)
     enable_testing()
@@ -14,8 +31,9 @@ if(AUDIO_TOOLKIT_BUILD_TESTS)
 
     add_executable(audio_toolkit_tests
         tests/core/language_standard_test.cpp
+        tests/core/audio_format_test.cpp
     )
-    target_link_libraries(audio_toolkit_tests PRIVATE GTest::gtest_main)
+    target_link_libraries(audio_toolkit_tests PRIVATE audio_toolkit_core GTest::gtest_main)
     target_compile_features(audio_toolkit_tests PRIVATE cxx_std_20)
 
     include(GoogleTest)
