@@ -1,0 +1,55 @@
+#ifndef AUDIO_TOOLKIT_CORE_IO_AUDIO_IO_HPP
+#define AUDIO_TOOLKIT_CORE_IO_AUDIO_IO_HPP
+
+#include "core/audio_buffer.hpp"
+
+#include <cstddef>
+#include <filesystem>
+#include <memory>
+
+namespace audio_toolkit {
+
+// A pull-based decoded source. File decoders and future capture adapters
+// share this interface; it does not specify real-time or concurrent access.
+class AudioSource {
+public:
+    virtual ~AudioSource() = default;
+
+    [[nodiscard]] virtual const AudioFormat& format() const noexcept = 0;
+    // On success returns a non-empty block of at most max_frames. An
+    // exhausted source returns EndOfStream with no block.
+    [[nodiscard]] virtual AudioBufferResult read(std::size_t max_frames) noexcept = 0;
+    [[nodiscard]] virtual Status close() noexcept = 0;
+
+protected:
+    AudioSource() = default;
+    AudioSource(const AudioSource&) = delete;
+    AudioSource& operator=(const AudioSource&) = delete;
+};
+
+// Seam for a future encoder. The block is borrowed only during write.
+class AudioEncoder {
+public:
+    virtual ~AudioEncoder() = default;
+
+    [[nodiscard]] virtual Status write(AudioBufferView block) noexcept = 0;
+    [[nodiscard]] virtual Status close() noexcept = 0;
+
+protected:
+    AudioEncoder() = default;
+    AudioEncoder(const AudioEncoder&) = delete;
+    AudioEncoder& operator=(const AudioEncoder&) = delete;
+};
+
+struct AudioSourceResult {
+    Status status;
+    std::unique_ptr<AudioSource> source;
+};
+
+// Opens a file decoder that produces interleaved Float32 at the source's
+// sample rate and channel count. No speaker map is inferred.
+[[nodiscard]] AudioSourceResult open_audio_decoder(const std::filesystem::path& path) noexcept;
+
+}
+
+#endif

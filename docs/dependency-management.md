@@ -33,7 +33,7 @@ The manifest currently declares:
 
 | Port | Use | Features / notes |
 | --- | --- | --- |
-| `miniaudio` | Planned audio I/O adapter | vcpkg port 0.11.26 is header-only and installs `miniaudio.h`; it does not build a library target. The implementation must define `MINIAUDIO_IMPLEMENTATION` in exactly one translation unit. Optional codec behavior needs separate review. |
+| `miniaudio` | Native audio I/O adapter | vcpkg port 0.11.26 is header-only and installs `miniaudio.h`; `audio_toolkit_io` compiles the implementation in one private C translation unit. Optional codec behavior needs separate review. |
 | `kissfft` | Planned spectral-analysis adapter | vcpkg port 131.2.0 builds float, double, int16, and int32 variants. OpenMP and command-line tools are not enabled; the tool feature would add libpng and is unnecessary for the library. The pinned port reports `kissfft::kissfft-float` as the float target (also confirmed by the Linux manifest install). |
 | `gtest` | Native test-only dependency | vcpkg port 1.18.0 exports `GTest::gtest`, `GTest::gtest_main`, `GTest::gmock`, and `GTest::gmock_main`. The port has no `gmock` manifest feature; GoogleMock targets are included with the port. Keep all test libraries linked only to test targets, never to the consumer-facing runtime target. |
 
@@ -87,7 +87,7 @@ The manifest was resolved with vcpkg baseline
 `69ec07cccbefc8b3b475a35d0c356557d9a55f58`, CMake 4.5.1 supplied by vcpkg,
 and the Linux `x64-linux` triplet. The clean configure installed miniaudio
 0.11.26, KissFFT 131.2.0, GoogleTest 1.18.0, and their CMake helper ports.
-The repository does not yet contain native source or test targets, so this
-verified configuration has no production or test target to link. Keep the
-GoogleTest targets isolated and define miniaudio's implementation macro
-only once when adding its adapter.
+The native `audio_toolkit_io` target includes miniaudio privately. The
+adapter's interfaces use core format, buffer, and status types, and
+GoogleTest remains linked only to the test executable. See the
+[adapter tutorial](tutorials/miniaudio-adapter.md) for an example.

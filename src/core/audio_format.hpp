@@ -12,6 +12,9 @@ enum class Status {
     InvalidArgument,
     UnsupportedFormat,
     ResourceExhausted,
+    IoError,
+    EndOfStream,
+    InternalError,
 };
 
 enum class SampleRepresentation {
