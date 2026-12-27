@@ -111,6 +111,12 @@ const char* to_string(Status status) noexcept
         return "unsupported format";
     case Status::ResourceExhausted:
         return "resource exhausted";
+    case Status::IoError:
+        return "I/O error";
+    case Status::EndOfStream:
+        return "end of stream";
+    case Status::InternalError:
+        return "internal error";
     }
     return "unknown status";
 }
