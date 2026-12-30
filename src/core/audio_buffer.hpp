@@ -31,6 +31,29 @@ public:
         return layout_ == BufferLayout::Planar ? 1 : format_->channel_count;
     }
 
+    // Views constructed by AudioBuffer retain the allocation identity. This
+    // permits conservative alias checks without comparing unrelated pointers.
+    template <bool other_writable>
+    [[nodiscard]] bool overlaps(const BasicAudioBufferView<other_writable>& other) const noexcept {
+        const std::size_t length = writable ? capacity_frames_ : frame_count_;
+        const std::size_t other_length =
+            other_writable ? other.capacity_frames_ : other.frame_count_;
+        if (!data_ || data_ != other.data_ || length == 0 || other_length == 0) {
+            return false;
+        }
+        return first_frame_ < other.first_frame_ + other_length &&
+            other.first_frame_ < first_frame_ + length;
+    }
+
+    template <bool other_writable>
+    [[nodiscard]] bool same_range(const BasicAudioBufferView<other_writable>& other) const noexcept {
+        const std::size_t length = writable ? capacity_frames_ : frame_count_;
+        const std::size_t other_length =
+            other_writable ? other.capacity_frames_ : other.frame_count_;
+        return data_ == other.data_ && first_frame_ == other.first_frame_ &&
+            length == other_length && layout_ == other.layout_;
+    }
+
     // Returns the first scalar of a channel, or null for an inaccessible
     // channel, a representation mismatch, or an empty accessible range.
     template <typename Scalar>
@@ -83,6 +106,8 @@ public:
     }
 
 private:
+    template <bool>
+    friend class BasicAudioBufferView;
     friend class AudioBuffer;
     using DataPointer = std::conditional_t<writable, void*, const void*>;
 
