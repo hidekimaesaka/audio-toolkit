@@ -33,7 +33,9 @@ protected:
     AudioSource& operator=(const AudioSource&) = delete;
 };
 
-// Seam for a future encoder. The block is borrowed only during write.
+// The block is borrowed only during write. close() finalizes successful
+// output. Destruction without close() releases resources without declaring
+// success; callers must discard any resulting partial destination.
 class AudioEncoder {
 public:
     virtual ~AudioEncoder() = default;
