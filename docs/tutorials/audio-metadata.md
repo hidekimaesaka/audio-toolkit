@@ -50,12 +50,14 @@ const audio_toolkit::AudioFormat invalid{
 assert(invalid.validate() == audio_toolkit::Status::InvalidArgument);
 ```
 
-To build and run the demonstration and tests:
+To build and run the demonstration and tests, use the
+[vcpkg toolchain](../dependency-management.md):
 
 ```sh
-cmake -S . -B build -DAUDIO_TOOLKIT_BUILD_TESTS=ON -DAUDIO_TOOLKIT_BUILD_EXAMPLES=ON
+cmake -S . -B build -DAUDIO_TOOLKIT_BUILD_TESTS=ON -DAUDIO_TOOLKIT_BUILD_EXAMPLES=ON \
+  -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
 cmake --build build --parallel
-./build/metadata_formats
+./build/examples/metadata_formats
 ctest --test-dir build --output-on-failure
 ```
 
