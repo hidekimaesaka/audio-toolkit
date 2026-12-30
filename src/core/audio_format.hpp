@@ -15,6 +15,7 @@ enum class Status {
     IoError,
     EndOfStream,
     InternalError,
+    Cancelled,
 };
 
 enum class SampleRepresentation {

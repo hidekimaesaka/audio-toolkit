@@ -117,6 +117,8 @@ const char* to_string(Status status) noexcept
         return "end of stream";
     case Status::InternalError:
         return "internal error";
+    case Status::Cancelled:
+        return "cancelled";
     }
     return "unknown status";
 }

@@ -13,6 +13,7 @@ add_library(audio_toolkit_core
     src/core/audio_buffer.cpp
     src/core/audio_format.cpp
     src/core/audio_processor.cpp
+    src/core/processing_pipeline.cpp
 )
 target_include_directories(audio_toolkit_core PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
@@ -77,6 +78,12 @@ if(AUDIO_TOOLKIT_BUILD_EXAMPLES)
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/examples"
     )
     target_link_libraries(write_wav PRIVATE audio_toolkit_io)
+
+    add_executable(pipeline_demo examples/pipeline_demo.cpp)
+    set_target_properties(pipeline_demo PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/examples"
+    )
+    target_link_libraries(pipeline_demo PRIVATE audio_toolkit_io)
 endif()
 
 if(AUDIO_TOOLKIT_BUILD_TESTS)
@@ -86,6 +93,7 @@ if(AUDIO_TOOLKIT_BUILD_TESTS)
     add_executable(audio_toolkit_tests
         tests/core/audio_buffer_test.cpp
         tests/core/audio_processor_test.cpp
+        tests/core/processing_pipeline_test.cpp
         tests/core/io_adapter_test.cpp
         tests/core/wav_reader_test.cpp
         tests/core/wav_writer_test.cpp
