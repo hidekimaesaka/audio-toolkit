@@ -52,6 +52,11 @@ struct AudioSourceResult {
     std::unique_ptr<AudioSource> source;
 };
 
+struct AudioEncoderResult {
+    Status status;
+    std::unique_ptr<AudioEncoder> encoder;
+};
+
 // Opens a file decoder that produces interleaved Float32 at the source's
 // sample rate and channel count. No speaker map is inferred.
 [[nodiscard]] AudioSourceResult open_audio_decoder(const std::filesystem::path& path) noexcept;
@@ -60,6 +65,12 @@ struct AudioSourceResult {
 // eight channels, converted to interleaved Float32 without resampling.
 // Rejects malformed or truncated files before publishing a source.
 [[nodiscard]] AudioSourceResult open_wav_decoder(const std::filesystem::path& path) noexcept;
+
+// Opens a RIFF/WAVE IEEE Float32 sink. Only interleaved buffers with an
+// absent channel map and one to eight channels are accepted. close() must
+// succeed for the destination to be considered complete.
+[[nodiscard]] AudioEncoderResult open_wav_encoder(
+    const std::filesystem::path& path, const AudioFormat& format) noexcept;
 
 }
 
