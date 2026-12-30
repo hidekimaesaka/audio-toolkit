@@ -27,6 +27,7 @@ find_package(Threads REQUIRED)
 add_library(audio_toolkit_io STATIC
     src/core/io/miniaudio_decoder.cpp
     src/core/io/miniaudio_impl.c
+    src/core/io/wav_reader.cpp
 )
 target_include_directories(audio_toolkit_io SYSTEM PRIVATE "${MINIAUDIO_INCLUDE_DIRS}")
 target_compile_definitions(audio_toolkit_io PRIVATE MA_NO_DEVICE_IO)
@@ -56,6 +57,12 @@ if(AUDIO_TOOLKIT_BUILD_EXAMPLES)
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/examples"
     )
     target_link_libraries(io_adapter_demo PRIVATE audio_toolkit_io)
+
+    add_executable(read_wav examples/read_wav.cpp)
+    set_target_properties(read_wav PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/examples"
+    )
+    target_link_libraries(read_wav PRIVATE audio_toolkit_io)
 endif()
 
 if(AUDIO_TOOLKIT_BUILD_TESTS)
@@ -65,6 +72,7 @@ if(AUDIO_TOOLKIT_BUILD_TESTS)
     add_executable(audio_toolkit_tests
         tests/core/audio_buffer_test.cpp
         tests/core/io_adapter_test.cpp
+        tests/core/wav_reader_test.cpp
         tests/core/language_standard_test.cpp
         tests/core/audio_format_test.cpp
     )

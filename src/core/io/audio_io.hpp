@@ -6,6 +6,8 @@
 #include <cstddef>
 #include <filesystem>
 #include <memory>
+#include <optional>
+#include <cstdint>
 
 namespace audio_toolkit {
 
@@ -16,6 +18,10 @@ public:
     virtual ~AudioSource() = default;
 
     [[nodiscard]] virtual const AudioFormat& format() const noexcept = 0;
+    // Absent for streams with an unknown total; zero denotes a known empty file.
+    [[nodiscard]] virtual std::optional<std::uint64_t> total_frames() const noexcept {
+        return std::nullopt;
+    }
     // On success returns a non-empty block of at most max_frames. An
     // exhausted source returns EndOfStream with no block.
     [[nodiscard]] virtual AudioBufferResult read(std::size_t max_frames) noexcept = 0;
@@ -49,6 +55,11 @@ struct AudioSourceResult {
 // Opens a file decoder that produces interleaved Float32 at the source's
 // sample rate and channel count. No speaker map is inferred.
 [[nodiscard]] AudioSourceResult open_audio_decoder(const std::filesystem::path& path) noexcept;
+
+// Accepts RIFF/WAVE PCM (8/16/24/32-bit) and IEEE float (32-bit), up to
+// eight channels, converted to interleaved Float32 without resampling.
+// Rejects malformed or truncated files before publishing a source.
+[[nodiscard]] AudioSourceResult open_wav_decoder(const std::filesystem::path& path) noexcept;
 
 }
 
