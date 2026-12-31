@@ -16,6 +16,22 @@ bool same_format(const AudioFormat& a, const AudioFormat& b) noexcept {
 
 }
 
+Status validate_parameters(const std::vector<ParameterDescriptor>& descriptors,
+    const std::vector<ParameterValue>& values) noexcept {
+    for (std::size_t i = 0; i < values.size(); ++i) {
+        const auto& parameter = values[i];
+        const auto found = std::find_if(descriptors.begin(), descriptors.end(),
+            [&](const auto& descriptor) { return descriptor.id == parameter.id; });
+        if (found == descriptors.end() || !std::isfinite(parameter.value) ||
+            parameter.value < found->minimum || parameter.value > found->maximum ||
+            std::any_of(values.begin(), values.begin() + i,
+                [&](const auto& prior) { return prior.id == parameter.id; })) {
+            return Status::InvalidArgument;
+        }
+    }
+    return Status::Ok;
+}
+
 bool AudioProcessor::matches(const AudioFormat& format, BufferLayout layout) const noexcept {
     return format_ && same_format(*format_, format) && layout == layout_;
 }
@@ -66,16 +82,8 @@ Status AudioProcessor::prepare(const AudioFormat& format, BufferLayout layout,
         std::find(cap.layouts.begin(), cap.layouts.end(), layout) == cap.layouts.end()) {
         return Status::UnsupportedFormat;
     }
-    for (std::size_t i = 0; i < parameters.size(); ++i) {
-        const auto& parameter = parameters[i];
-        const auto found = std::find_if(cap.parameters.begin(), cap.parameters.end(),
-            [&](const auto& descriptor) { return descriptor.id == parameter.id; });
-        if (found == cap.parameters.end() || !std::isfinite(parameter.value) ||
-            parameter.value < found->minimum || parameter.value > found->maximum ||
-            std::any_of(parameters.begin(), parameters.begin() + i,
-                [&](const auto& prior) { return prior.id == parameter.id; })) {
-            return Status::InvalidArgument;
-        }
+    if (validate_parameters(cap.parameters, parameters) != Status::Ok) {
+        return Status::InvalidArgument;
     }
     try {
         std::vector<ParameterValue> resolved;

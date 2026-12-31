@@ -13,6 +13,7 @@ add_library(audio_toolkit_core
     src/core/audio_buffer.cpp
     src/core/audio_format.cpp
     src/core/audio_processor.cpp
+    src/core/effect_registry.cpp
     src/core/gain_processor.cpp
     src/core/processing_pipeline.cpp
 )
@@ -91,6 +92,12 @@ if(AUDIO_TOOLKIT_BUILD_EXAMPLES)
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/examples"
     )
     target_link_libraries(apply_gain PRIVATE audio_toolkit_io)
+
+    add_executable(effect_discovery examples/effect_discovery.cpp)
+    set_target_properties(effect_discovery PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/examples"
+    )
+    target_link_libraries(effect_discovery PRIVATE audio_toolkit_core)
 endif()
 
 if(AUDIO_TOOLKIT_BUILD_TESTS)
@@ -100,6 +107,7 @@ if(AUDIO_TOOLKIT_BUILD_TESTS)
     add_executable(audio_toolkit_tests
         tests/core/audio_buffer_test.cpp
         tests/core/audio_processor_test.cpp
+        tests/core/effect_registry_test.cpp
         tests/core/gain_processor_test.cpp
         tests/core/processing_pipeline_test.cpp
         tests/core/io_adapter_test.cpp
@@ -108,7 +116,7 @@ if(AUDIO_TOOLKIT_BUILD_TESTS)
         tests/core/language_standard_test.cpp
         tests/core/audio_format_test.cpp
     )
-    target_link_libraries(audio_toolkit_tests PRIVATE audio_toolkit_io GTest::gtest_main)
+    target_link_libraries(audio_toolkit_tests PRIVATE audio_toolkit_io GTest::gtest_main Threads::Threads)
     target_compile_features(audio_toolkit_tests PRIVATE cxx_std_20)
 
     include(GoogleTest)

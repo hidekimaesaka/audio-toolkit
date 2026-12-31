@@ -31,12 +31,18 @@ struct ParameterDescriptor {
     double maximum;
     double default_value;
     bool mutable_between_blocks = false;
+    // Optional human-readable label. All current parameter values are doubles.
+    std::string display_name;
 };
 
 struct ParameterValue {
     std::string id;
     double value;
 };
+
+// Shared by discovery and preparation so validation cannot diverge.
+[[nodiscard]] Status validate_parameters(const std::vector<ParameterDescriptor>& descriptors,
+    const std::vector<ParameterValue>& values) noexcept;
 
 struct ProcessorCapabilities {
     std::string id;

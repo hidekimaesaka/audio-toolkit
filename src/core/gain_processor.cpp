@@ -5,6 +5,23 @@
 
 namespace audio_toolkit {
 
+ProcessorCapabilities gain_capabilities() {
+    return {
+        .id = "gain",
+        .name = "Linear gain",
+        .representations = {SampleRepresentation::Float32},
+        .layouts = {BufferLayout::Interleaved, BufferLayout::Planar},
+        .min_channels = 1,
+        .max_channels = UINT32_MAX,
+        .min_block_frames = 1,
+        .max_block_frames = SIZE_MAX,
+        .aliasing = Aliasing::Exact,
+        .supports_reset = true,
+        .concurrent_instances = true,
+        .parameters = {{"linear_gain", "linear amplitude", 0.0, 16.0, 1.0, false, "Linear gain"}},
+    };
+}
+
 const ProcessorCapabilities& GainProcessor::capabilities() const noexcept {
     return capabilities_;
 }
