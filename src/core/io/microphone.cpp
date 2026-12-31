@@ -1,9 +1,7 @@
 #include "core/io/microphone.hpp"
-#include "core/io/capture_queue.hpp"
+#include "core/io/capture_source.hpp"
 
-#include <limits>
 #include <atomic>
-#include <mutex>
 #include <new>
 #include <utility>
 
@@ -22,13 +20,13 @@ struct CaptureContext {
     }
 };
 
-class MicrophoneSource final : public AudioSource {
+class MicrophoneBackend final : public CaptureBackend {
 public:
-    explicit MicrophoneSource(std::shared_ptr<CaptureContext> context)
+    explicit MicrophoneBackend(std::shared_ptr<CaptureContext> context)
         : context_(std::move(context)) {}
-    ~MicrophoneSource() override { (void)close(); }
+    ~MicrophoneBackend() override { stop(); }
 
-    Status open(const ma_device_id* id, std::size_t queue_frames) {
+    Status open(const ma_device_id* id) noexcept {
         ma_device_config config = ma_device_config_init(ma_device_type_capture);
         config.capture.pDeviceID = id;
         config.capture.format = ma_format_f32;
@@ -41,38 +39,29 @@ public:
         initialized_ = true;
         format_ = {device_.sampleRate, device_.capture.channels,
             SampleRepresentation::Float32, std::nullopt};
-        if (format_.validate() != Status::Ok || device_.capture.format != ma_format_f32 ||
-            queue_frames > std::numeric_limits<std::size_t>::max() / format_.channel_count ||
-            queue_frames * format_.channel_count >
-                std::numeric_limits<std::size_t>::max() / sizeof(float)) {
+        if (format_.validate() != Status::Ok || device_.capture.format != ma_format_f32) {
             return Status::UnsupportedFormat;
         }
-        queue_ = std::make_unique<CaptureQueue>(format_, queue_frames);
-        callback_queue_.store(queue_.get(), std::memory_order_release);
-        if (ma_device_start(&device_) != MA_SUCCESS) return Status::IoError;
         return Status::Ok;
     }
 
     const AudioFormat& format() const noexcept override { return format_; }
-    AudioBufferResult read(std::size_t max_frames) noexcept override {
-        return queue_->read(max_frames);
+    Status start(CaptureQueue& queue) noexcept override {
+        callback_queue_.store(&queue, std::memory_order_release);
+        return ma_device_start(&device_) == MA_SUCCESS ? Status::Ok : Status::IoError;
     }
-    Status close() noexcept override {
-        std::lock_guard lock(close_mutex_);
-        if (queue_) queue_->finish(Status::EndOfStream);
+    void stop() noexcept override {
         if (initialized_) {
-            // Uninitialization stops and joins the backend before queue/context
-            // destruction. Do not hold the queue mutex while joining callbacks.
             ma_device_uninit(&device_);
             initialized_ = false;
         }
-        return Status::Ok;
+        callback_queue_.store(nullptr, std::memory_order_release);
     }
 
 private:
     static void data_callback(ma_device* device, void*, const void* input,
         ma_uint32 frames) noexcept {
-        auto* self = static_cast<MicrophoneSource*>(device->pUserData);
+        auto* self = static_cast<MicrophoneBackend*>(device->pUserData);
         if (auto* queue = self->callback_queue_.load(std::memory_order_acquire))
             queue->push(static_cast<const float*>(input), frames);
     }
@@ -80,7 +69,7 @@ private:
         if (notification->type == ma_device_notification_type_stopped ||
             notification->type == ma_device_notification_type_interruption_began ||
             notification->type == ma_device_notification_type_rerouted) {
-            auto* self = static_cast<MicrophoneSource*>(notification->pDevice->pUserData);
+            auto* self = static_cast<MicrophoneBackend*>(notification->pDevice->pUserData);
             if (auto* queue = self->callback_queue_.load(std::memory_order_acquire))
                 queue->finish(Status::IoError);
         }
@@ -89,9 +78,7 @@ private:
     ma_device device_{};
     bool initialized_ = false;
     AudioFormat format_;
-    std::unique_ptr<CaptureQueue> queue_;
     std::atomic<CaptureQueue*> callback_queue_{nullptr};
-    std::mutex close_mutex_;
 };
 
 }
@@ -133,10 +120,10 @@ AudioSourceResult CaptureCatalog::open(std::optional<std::size_t> index,
         return {Status::InvalidArgument, nullptr};
     if (context_->ids.empty()) return {Status::IoError, nullptr};
     try {
-        auto source = std::make_unique<detail::MicrophoneSource>(context_);
-        const auto status = source->open(index ? &context_->ids[*index] : nullptr, queue_frames);
+        auto backend = std::make_unique<detail::MicrophoneBackend>(context_);
+        const auto status = backend->open(index ? &context_->ids[*index] : nullptr);
         if (status != Status::Ok) return {status, nullptr};
-        return {Status::Ok, std::move(source)};
+        return detail::make_capture_source(std::move(backend), queue_frames);
     } catch (const std::bad_alloc&) {
         return {Status::ResourceExhausted, nullptr};
     } catch (...) {
