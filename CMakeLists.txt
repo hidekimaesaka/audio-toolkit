@@ -8,6 +8,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(AUDIO_TOOLKIT_BUILD_TESTS "Build native tests" OFF)
 option(AUDIO_TOOLKIT_BUILD_EXAMPLES "Build native examples" OFF)
+option(AUDIO_TOOLKIT_BUILD_BENCHMARKS "Build native benchmarks" OFF)
 
 add_library(audio_toolkit_core
     src/core/audio_buffer.cpp
@@ -114,6 +115,18 @@ if(AUDIO_TOOLKIT_BUILD_EXAMPLES)
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/examples"
     )
     target_link_libraries(full_processing_flow PRIVATE audio_toolkit_io)
+endif()
+
+if(AUDIO_TOOLKIT_BUILD_BENCHMARKS)
+    add_executable(audio_toolkit_benchmarks benchmarks/pipeline_benchmark.cpp)
+    set_target_properties(audio_toolkit_benchmarks PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/benchmarks"
+    )
+    target_compile_definitions(audio_toolkit_benchmarks PRIVATE AUDIO_TOOLKIT_BUILD_CONFIG="$<CONFIG>")
+    target_link_libraries(audio_toolkit_benchmarks PRIVATE audio_toolkit_io)
+    if(WIN32)
+        target_link_libraries(audio_toolkit_benchmarks PRIVATE psapi)
+    endif()
 endif()
 
 if(AUDIO_TOOLKIT_BUILD_TESTS)
