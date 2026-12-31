@@ -60,6 +60,7 @@ jobs:
           -DVCPKG_MANIFEST_MODE=ON
           -DAUDIO_TOOLKIT_BUILD_TESTS=ON
           -DAUDIO_TOOLKIT_BUILD_EXAMPLES=ON
+          -DAUDIO_TOOLKIT_BUILD_BENCHMARKS=ON
 
       - name: Build
         run: cmake --build build --config ${{ matrix.config }} --parallel
