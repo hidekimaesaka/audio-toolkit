@@ -59,6 +59,7 @@ jobs:
           -DVCPKG_TARGET_TRIPLET=${{ matrix.triplet }}
           -DVCPKG_MANIFEST_MODE=ON
           -DAUDIO_TOOLKIT_BUILD_TESTS=ON
+          -DAUDIO_TOOLKIT_BUILD_EXAMPLES=ON
 
       - name: Build
         run: cmake --build build --config ${{ matrix.config }} --parallel
