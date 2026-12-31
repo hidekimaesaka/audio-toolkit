@@ -31,6 +31,7 @@ find_package(Threads REQUIRED)
 
 add_library(audio_toolkit_io STATIC
     src/core/io/capture_queue.cpp
+    src/core/io/capture_source.cpp
     src/core/io/microphone.cpp
     src/core/io/miniaudio_decoder.cpp
     src/core/io/miniaudio_impl.c
@@ -137,6 +138,7 @@ if(AUDIO_TOOLKIT_BUILD_TESTS)
         tests/core/audio_buffer_test.cpp
         tests/core/audio_processor_test.cpp
         tests/core/capture_queue_test.cpp
+        tests/core/capture_source_test.cpp
         tests/core/effect_registry_test.cpp
         tests/core/gain_processor_test.cpp
         tests/core/full_processing_flow_test.cpp
