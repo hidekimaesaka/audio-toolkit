@@ -16,6 +16,7 @@ enum class Status {
     EndOfStream,
     InternalError,
     Cancelled,
+    UnknownEffect,
 };
 
 enum class SampleRepresentation {

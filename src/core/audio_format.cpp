@@ -119,6 +119,8 @@ const char* to_string(Status status) noexcept
         return "internal error";
     case Status::Cancelled:
         return "cancelled";
+    case Status::UnknownEffect:
+        return "unknown effect";
     }
     return "unknown status";
 }
