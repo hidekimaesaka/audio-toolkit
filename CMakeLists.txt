@@ -108,6 +108,12 @@ if(AUDIO_TOOLKIT_BUILD_EXAMPLES)
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/examples"
     )
     target_link_libraries(capture_audio PRIVATE audio_toolkit_io)
+
+    add_executable(full_processing_flow examples/full_processing_flow.cpp)
+    set_target_properties(full_processing_flow PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/examples"
+    )
+    target_link_libraries(full_processing_flow PRIVATE audio_toolkit_io)
 endif()
 
 if(AUDIO_TOOLKIT_BUILD_TESTS)
@@ -120,6 +126,7 @@ if(AUDIO_TOOLKIT_BUILD_TESTS)
         tests/core/capture_queue_test.cpp
         tests/core/effect_registry_test.cpp
         tests/core/gain_processor_test.cpp
+        tests/core/full_processing_flow_test.cpp
         tests/core/processing_pipeline_test.cpp
         tests/core/io_adapter_test.cpp
         tests/core/wav_reader_test.cpp
