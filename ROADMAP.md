@@ -40,10 +40,11 @@ and terminal recovery.
 
 ## 5. First Audio Processing Features
 
-This milestone is intentionally open. Choose a narrow end-to-end example
-after contract review. Candidates include a gain change or a spectrum
-measurement. Agree on reference inputs, numerical tolerance and performance
-measurements before opening implementation work.
+The first slice implements WAV → AudioBuffer → Gain pipeline → WAV, plus
+an independent microphone capture adapter. The
+[milestone 5 summary](docs/milestone-5-summary.md) links the examples,
+tests, tutorials, and initial performance baseline. This is an internal C++
+foundation, not a stable public ABI or a finished application.
 
 Later work may include additional filters, source separation and model
 inference. Distribution through PyPI, npm and NuGet depends on packaging,
